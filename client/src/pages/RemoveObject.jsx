@@ -1,4 +1,4 @@
-import { Scissors, Sparkles } from 'lucide-react';
+import { Scissors, Sparkles, Download } from 'lucide-react';
 import React, { useState } from 'react'
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -13,6 +13,23 @@ const [input, setInput] = useState('')
 const [object, setObject] = useState('')
  const [loading, setLoading] = useState(false)
   const [content, setContent] = useState('')
+
+   const fileName = input?.name || "download.png";
+
+
+    const handleDownload = async (url, filename) => {
+    try {
+      const response = await fetch(url, { mode: "cors" });
+      const blob = await response.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename || "download.png"; 
+      link.click();
+      URL.revokeObjectURL(link.href); 
+    } catch (err) {
+      console.error("Download failed:", err);
+    }
+  };
 
   const {getToken} = useAuth();
  const onSubmitHandler = async (e) => {
@@ -96,9 +113,16 @@ const [object, setObject] = useState('')
           </div>
           ) :
           (
-            <div>
-              <img src={content} alt="image"  className='mt-3 w-full h-full'/> 
-            </div>
+              <div className='mt-3 h-full relative group'>
+          <img src={content} alt="image"  className='w-full h-full rounded-lg'/>
+          <div
+            onClick={() => handleDownload(content,fileName)}
+            className="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md 
+                      opacity-0 group-hover:opacity-100 transition cursor-pointer"
+          >
+            <Download className="w-5 h-5 text-green-600" />
+          </div>
+        </div>
           )
          }
           

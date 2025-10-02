@@ -1,4 +1,4 @@
-import { Image, Sparkles } from 'lucide-react'
+import { Download, Image, Sparkles } from 'lucide-react'
 import React, { useState } from 'react'
 import axios from 'axios';
 import { useAuth } from '@clerk/clerk-react';
@@ -18,8 +18,26 @@ const imageStyle = [
   const  [publish, setPublish] = useState(false)
   const [loading, setLoading] = useState(false)
   const [content, setContent] = useState('')
+  const fileName = input.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '') + '.png';
+
 
   const {getToken} = useAuth();
+
+
+  const handleDownload = async (url, filename) => {
+  try {
+    const response = await fetch(url, { mode: "cors" });
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename || "download.png"; // fallback name
+    link.click();
+    URL.revokeObjectURL(link.href); // cleanup
+  } catch (err) {
+    console.error("Download failed:", err);
+  }
+};
+
 
  const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -113,11 +131,18 @@ const imageStyle = [
           </div>
          )
         :
-        <div className='mt-3 h-full'>
-          <img src={content} alt="image"  className='w-full h-full'/>
+       (
+         <div className='mt-3 h-full relative group'>
+          <img src={content} alt="image"  className='w-full h-full rounded-lg'/>
+          <div
+            onClick={() => handleDownload(content,fileName)}
+            className="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md 
+                      opacity-0 group-hover:opacity-100 transition cursor-pointer"
+          >
+            <Download className="w-5 h-5 text-green-600" />
+          </div>
         </div>
-        
-        }
+        )}
 
         </div>
 
